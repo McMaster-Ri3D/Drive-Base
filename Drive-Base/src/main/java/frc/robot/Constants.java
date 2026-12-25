@@ -19,7 +19,7 @@ public final class Constants {
     public static final double kMaxTurnRadiansPerSecond = 0.0;
 
     // Desktop controls only. The simulator uses its own geometry and motor settings.
-    public static final double kSimMaxSpeedMetersPerSecond = 3.0;
-    public static final double kSimMaxTurnRadiansPerSecond = Math.PI;
+    public static final double kSimMaxSpeedMetersPerSecond = 4.6;
+    public static final double kSimMaxTurnRadiansPerSecond = 2.5 * Math.PI;
   }
 }
