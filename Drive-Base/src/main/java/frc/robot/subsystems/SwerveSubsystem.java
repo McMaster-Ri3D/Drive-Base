@@ -94,10 +94,16 @@ public final class SwerveSubsystem extends SubsystemBase {
     return drive.getPose();
   }
 
-  /** Neutralize both motor outputs. A zero chassis speed alone still controls steering. */
+  /** Stop the wheels and clear steering demand, including on interruption. */
   public void stop() {
     if (RobotBase.isSimulation()) {
       drive.drive(new ChassisSpeeds());
+      // Clear any steering voltage left from an interrupted turn, even on a single stop call.
+      for (var module : drive.getModules()) {
+        if (module.getSimModule().mapleSimModule instanceof SimSwerveModule controller) {
+          controller.stop();
+        }
+      }
     } else {
       for (var module : drive.getModules()) {
         module.getDriveMotor().set(0);

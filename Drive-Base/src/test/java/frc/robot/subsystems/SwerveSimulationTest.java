@@ -1,10 +1,12 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Volts;
 import static org.junit.jupiter.api.Assertions.*;
 
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.simulation.DriverStationSim;
@@ -65,6 +67,77 @@ class SwerveSimulationTest {
   private void assertStopped() {
     for (var state : SwerveDriveTelemetry.desiredStatesObj) {
       assertEquals(0, state.speedMetersPerSecond, 1e-8);
+    }
+  }
+
+  private ChassisSpeeds simulatedVelocity() {
+    return drive.getMapleSimDrive().orElseThrow().getDriveTrainSimulatedChassisSpeedsRobotRelative();
+  }
+
+  @Test
+  void tracksSpeedAndBrakesAfterStickRelease() {
+    pad.setLeftBumperButton(true);
+    pad.setLeftY(-0.54); // Half of the usable stick range after the 8% deadband.
+    tick(15);
+    for (int i = 0; i < 15; i++) {
+      assertEquals(1.5, simulatedVelocity().vxMetersPerSecond, 0.075);
+      tick(1);
+    }
+    pad.setLeftY(0);
+    tick(12);
+    for (int i = 0; i < 10; i++) {
+      assertEquals(0, simulatedVelocity().vxMetersPerSecond, 0.05);
+      tick(1);
+    }
+  }
+
+  @Test
+  void steeringSettlesAfterRightAngleChange() {
+    pad.setLeftBumperButton(true);
+    pad.setLeftY(-0.54);
+    tick(25);
+    pad.setLeftY(0);
+    tick(25);
+    pad.setLeftX(-0.54);
+    tick(7);
+    for (int i = 0; i < 15; i++) {
+      for (var state : drive.getStates()) {
+        // Either +90 or -90 degrees is valid after wheel direction optimization.
+        assertEquals(0, state.angle.getCos(), Math.sin(Math.toRadians(2)));
+      }
+      tick(1);
+    }
+    assertEquals(1.5, simulatedVelocity().vyMetersPerSecond, 0.075);
+  }
+
+  @Test
+  void tracksSpinRateAndReverses() {
+    double stick = OperatorConstants.kStickDeadband
+        + (1 - OperatorConstants.kStickDeadband) * 2 / Math.PI;
+    for (int sign : new int[] {1, -1}) {
+      pad.setRightX(-sign * stick);
+      tick(20);
+      for (int i = 0; i < 10; i++) {
+        assertEquals(sign * 2, simulatedVelocity().omegaRadiansPerSecond, 0.10);
+        tick(1);
+      }
+    }
+  }
+
+  @Test
+  void disablingMidTurnClearsMotorVoltages() {
+    pad.setLeftY(-0.54);
+    tick(25);
+    pad.setLeftY(0);
+    pad.setLeftX(-0.54);
+    tick(1);
+    var modules = drive.getMapleSimDrive().orElseThrow().getModules();
+    assertTrue(Math.abs(modules[0].getSteerMotorAppliedVoltage().in(Volts)) > 1);
+    DriverStationSim.setEnabled(false);
+    tick(1);
+    for (var module : modules) {
+      assertEquals(0, module.getSteerMotorAppliedVoltage().in(Volts), 1e-8);
+      assertEquals(0, module.getDriveMotorAppliedVoltage().in(Volts), 1e-8);
     }
   }
 

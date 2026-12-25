@@ -31,6 +31,19 @@ Use `/SmartDashboard/Field` for the robot pose and `/SmartDashboard/swerve/advan
 
 Phoenix can print stale CAN frame messages as the desktop simulation starts. The fault test deliberately reports `Injected stale CANcoder`. Investigate any CAN warnings on physical hardware.
 
+### Simulation tuning
+
+[SimSwerveModule.java](Drive-Base/src/main/java/frc/robot/subsystems/SimSwerveModule.java) tunes the [controller used by MapleSim](https://github.com/Yet-Another-Software-Suite/YAGSL/blob/2026.4.1/yagsl/java/swervelib/simulation/ironmaple/simulation/drivesims/SelfControlledSwerveDriveSimulation.java#L463-L530). The simulated wheel speed loop runs every 4 ms with voltage feedforward and proportional feedback. The steering loop runs every 20 ms with proportional and derivative feedback. Keep these voltage gains separate from the real SPARK MAX configuration.
+
+| Simulated response | Original | Tuned |
+| --- | ---: | ---: |
+| Forward speed at a 1.50 m/s request | 1.21 m/s | 1.48 m/s |
+| Rotation at a 2.00 rad/s request | 1.77 rad/s | 2.02 rad/s |
+| All four modules within 2° after a 90° direction change | 280 ms | 100 ms |
+| Speed below 0.05 m/s after releasing the 1.50 m/s request | 500 ms | 180 ms |
+
+The comparison uses robot-relative commands on an empty simulated field, sampled every 20 ms. The [simulation tests](Drive-Base/src/test/java/frc/robot/subsystems/SwerveSimulationTest.java) check speed tracking, steering, braking, reversal and disabling mid-turn through the Xbox controls.
+
 ## CAN plan to verify
 
 Each of the four SDS MK4i L2 modules uses two NEO motors with SPARK MAX controllers and one CANcoder. Left and right are from the perspective of the robot facing forward. The [hardware profile](Drive-Base/src/main/deploy/swerve) assumes the roboRIO CAN bus (`""`). Check the CTRE bus names if a CANivore is installed.

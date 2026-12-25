@@ -41,6 +41,14 @@ final class SwerveConfig {
     // Place the simulated chassis clear of the field boundary.
     Pose2d start = sim ? new Pose2d(2, 2, Rotation2d.kZero) : Pose2d.kZero;
     SwerveDrive drive = new SwerveParser(directory).createSwerveDrive(speed, start);
+    if (sim) {
+      // Pause the background physics updates while swapping the four motor controllers.
+      drive.stopOdometryThread();
+      for (var module : drive.getModules()) {
+        module.getSimModule().mapleSimModule = new SimSwerveModule(module);
+      }
+      drive.setOdometryPeriod(0.004);
+    }
     drive.setMaximumAllowableSpeeds(speed, Math.min(turn, drive.getMaximumChassisAngularVelocity()));
     drive.setCosineCompensator(!sim);
     drive.setHeadingCorrection(false);
