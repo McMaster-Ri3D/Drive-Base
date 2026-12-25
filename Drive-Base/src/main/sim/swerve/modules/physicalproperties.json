@@ -1,0 +1,11 @@
+{
+  "conversionFactors": {
+    "drive": { "gearRatio": 6.75, "diameter": 4, "factor": 0 },
+    "angle": { "gearRatio": 21.428571428571427, "factor": 0 }
+  },
+  "currentLimit": { "drive": 40, "angle": 20 },
+  "rampRate": { "drive": 0.25, "angle": 0.25 },
+  "robotMass": 110,
+  "wheelGripCoefficientOfFriction": 1.19,
+  "optimalVoltage": 12
+}

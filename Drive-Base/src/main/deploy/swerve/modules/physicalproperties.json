@@ -1,0 +1,9 @@
+{
+  "conversionFactors": {
+    "drive": { "gearRatio": 6.75, "diameter": null, "factor": 0 },
+    "angle": { "gearRatio": 21.428571428571427, "factor": 0 }
+  },
+  "currentLimit": { "drive": null, "angle": null },
+  "rampRate": { "drive": null, "angle": null },
+  "optimalVoltage": 12
+}
